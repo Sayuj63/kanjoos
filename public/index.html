@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanjoos · Prompt Reducer</title>
+<meta name="description" content="Kanjoos shortens long LLM prompts and proves the short version keeps every constraint.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23c2410c'/><text x='32' y='43' font-size='32' text-anchor='middle' fill='white' font-family='Georgia'>₹</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Kanjoos <span class="deva" lang="hi">कंजूस</span></h1>
+      <p class="sub">Prompt Reducer</p>
+    </div>
+    <p class="tagline">Stingy with tokens. Generous with meaning. Paste a long prompt, get a shorter one, and a receipt that proves nothing important was cut.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="sheet" aria-labelledby="in-h">
+    <div class="sheet-head">
+      <h2 id="in-h"><span class="num">01</span> The prompt</h2>
+      <div class="chips" id="examples" aria-label="Example prompts"></div>
+    </div>
+    <label class="sr" for="prompt">Prompt to reduce</label>
+    <textarea id="prompt" spellcheck="false" placeholder="Paste a long prompt here, or pick an example above."></textarea>
+    <div class="meta"><span id="charcount">0 chars</span><span id="tokhint"></span></div>
+
+    <details class="sample">
+      <summary>Sample user message <span class="muted">(optional: used by the output test for system prompts)</span></summary>
+      <textarea id="sample" rows="2" placeholder="e.g. Hi, my order arrived broken. I want a refund."></textarea>
+    </details>
+
+    <fieldset class="strategies">
+      <legend>Strategies to compare</legend>
+      <label class="strat"><input type="checkbox" value="trim" checked><span><b>Trim</b><small>Rule-based. Removes filler and politeness, shortens wordy phrases, drops repeats. No AI, same output every time.</small></span></label>
+      <label class="strat"><input type="checkbox" value="rewrite" checked><span><b>Rewrite</b><small>One LLM call with strict instructions to keep every constraint. The "just ask the AI" baseline.</small></span></label>
+      <label class="strat"><input type="checkbox" value="anchor" checked><span><b>Anchor</b><small>Trim, then drop low-value sentences that hold no constraint, then an LLM polish that is handed the checklist. Anything still lost is appended back.</small></span></label>
+    </fieldset>
+
+    <div class="controls">
+      <label class="check"><input type="checkbox" id="llmcheck" checked> LLM second opinion on unsure rules</label>
+      <label class="price">$<input type="number" id="price" value="0.15" min="0" step="0.01"> per 1M input tokens</label>
+      <label class="price"><input type="number" id="calls" value="1000" min="1" step="100"> calls / day</label>
+      <button id="go" class="btn">Reduce</button>
+    </div>
+    <p class="fine">Price default = Groq's listed input price for gpt-oss-120b. Change it to see savings for any model. Limits: 8,000 characters, 6 LLM runs per 10 minutes.</p>
+    <div id="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <div id="out" hidden>
+    <section class="sheet" aria-labelledby="ck-h">
+      <div class="sheet-head"><h2 id="ck-h"><span class="num">02</span> What must survive</h2><span class="muted" id="ck-count"></span></div>
+      <p class="fine">Extracted from your prompt by deterministic rules (no AI), so the checklist itself cannot be hallucinated.</p>
+      <div id="checklist" class="survive"></div>
+    </section>
+
+    <section class="sheet" aria-labelledby="led-h">
+      <div class="sheet-head"><h2 id="led-h"><span class="num">03</span> The ledger</h2></div>
+      <div class="table-scroll"><table class="ledger" id="ledger"></table></div>
+      <p class="fine" id="ledger-note"></p>
+    </section>
+
+    <section aria-labelledby="res-h">
+      <h2 id="res-h" class="sr">Results per strategy</h2>
+      <div id="cards" class="cards"></div>
+    </section>
+
+    <section class="sheet" id="testsheet" hidden aria-labelledby="t-h">
+      <div class="sheet-head"><h2 id="t-h"><span class="num">04</span> Output test</h2><span class="muted" id="t-which"></span></div>
+      <div id="test"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  Kanjoos · built by Sayuj Pillai, B.Tech CSE, ITM Skills University · FastAPI + Groq + Vercel ·
+  token counts use the o200k_base tokenizer · <a href="/api/docs">API docs</a>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

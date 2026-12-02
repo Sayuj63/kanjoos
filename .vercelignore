@@ -1,0 +1,7 @@
+.venv
+.groq_api_key
+.env
+tests
+docs
+__pycache__
+.pytest_cache
